@@ -1,1 +1,55 @@
+import java.util.Comparator;
+import java.util.PriorityQueue;
 
+public class Solution {
+    private static final int MOD = 1_000_000_007;
+
+    public int getNumberOfBacklogOrders(int[][] orders) {
+        PriorityQueue<int[]> buyBacklog = new PriorityQueue<>((a, b) -> Integer.compare(b[0], a[0]));
+        PriorityQueue<int[]> sellBacklog = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+
+        for (int[] order : orders) {
+            int price = order[0];
+            int amount = order[1];
+            int type = order[2];
+
+            if (type == 0) {
+                while (amount > 0 && !sellBacklog.isEmpty() && sellBacklog.peek()[0] <= price) {
+                    int[] sell = sellBacklog.poll();
+                    int matched = Math.min(amount, sell[1]);
+                    amount -= matched;
+                    sell[1] -= matched;
+                    if (sell[1] > 0) {
+                        sellBacklog.offer(sell);
+                    }
+                }
+                if (amount > 0) {
+                    buyBacklog.offer(new int[]{price, amount});
+                }
+            } else {
+                while (amount > 0 && !buyBacklog.isEmpty() && buyBacklog.peek()[0] >= price) {
+                    int[] buy = buyBacklog.poll();
+                    int matched = Math.min(amount, buy[1]);
+                    amount -= matched;
+                    buy[1] -= matched;
+                    if (buy[1] > 0) {
+                        buyBacklog.offer(buy);
+                    }
+                }
+                if (amount > 0) {
+                    sellBacklog.offer(new int[]{price, amount});
+                }
+            }
+        }
+
+        long total = 0;
+        while (!buyBacklog.isEmpty()) {
+            total = (total + buyBacklog.poll()[1]) % MOD;
+        }
+        while (!sellBacklog.isEmpty()) {
+            total = (total + sellBacklog.poll()[1]) % MOD;
+        }
+
+        return (int) total;
+    }
+}
