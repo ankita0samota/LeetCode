@@ -1,1 +1,34 @@
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
 
+public class Solution {
+    private final int rows;
+    private final int cols;
+    private final Map<Integer, Integer> remap;
+    private final Random random;
+    private int remaining;
+
+    public Solution(int m, int n) {
+        this.rows = m;
+        this.cols = n;
+        this.remaining = m * n;
+        this.remap = new HashMap<>();
+        this.random = new Random();
+    }
+
+    public int[] flip() {
+        remaining--;
+        int picked = random.nextInt(remaining + 1);
+        int actualIndex = remap.getOrDefault(picked, picked);
+        int tailValue = remap.getOrDefault(remaining, remaining);
+        remap.put(picked, tailValue);
+        remap.remove(remaining);
+        return new int[]{actualIndex / cols, actualIndex % cols};
+    }
+
+    public void reset() {
+        remaining = rows * cols;
+        remap.clear();
+    }
+}
