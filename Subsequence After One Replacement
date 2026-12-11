@@ -1,1 +1,26 @@
+public class Solution {
+    public boolean canMakeSubsequence(String s, String t) {
+        int n = s.length();
+        int m = t.length();
+        if (n > m) {
+            return false;
+        }
 
+        int withoutReplace = 0;
+        int atMostOneReplace = 0;
+
+        for (int i = 0; i < m; i++) {
+            char ch = t.charAt(i);
+            int nextMatch = (atMostOneReplace < n && ch == s.charAt(atMostOneReplace))
+                    ? atMostOneReplace + 1
+                    : atMostOneReplace;
+            atMostOneReplace = Math.max(withoutReplace + 1, nextMatch);
+
+            if (withoutReplace < n && ch == s.charAt(withoutReplace)) {
+                withoutReplace++;
+            }
+        }
+
+        return atMostOneReplace >= n;
+    }
+}
