@@ -1,1 +1,63 @@
+import java.util.ArrayList;
+import java.util.List;
 
+public class Solution {
+    public List<String> addOperators(String num, int target) {
+        List<String> result = new ArrayList<>();
+        int n = num.length();
+        if (n == 0) {
+            return result;
+        }
+        char[] expr = new char[n * 2];
+        backtrack(num, target, 0, 0L, 0L, expr, 0, result);
+        return result;
+    }
+
+    private void backtrack(
+            String num,
+            long target,
+            int pos,
+            long currentVal,
+            long prevOperand,
+            char[] expr,
+            int len,
+            List<String> result) {
+        int n = num.length();
+        if (pos == n) {
+            if (currentVal == target) {
+                result.add(new String(expr, 0, len));
+            }
+            return;
+        }
+
+        long currentNum = 0L;
+        int opIndex = len;
+        if (pos > 0) {
+            len++; // reserve slot for operator
+        }
+
+        for (int i = pos; i < n; i++) {
+            // Disallow multi-digit numbers with leading zeros
+            if (i > pos && num.charAt(pos) == '0') {
+                break;
+            }
+
+            currentNum = currentNum * 10L + (num.charAt(i) - '0');
+            expr[len++] = num.charAt(i);
+
+            if (pos == 0) {
+                backtrack(num, target, i + 1, currentNum, currentNum, expr, len, result);
+            } else {
+                expr[opIndex] = '+';
+                backtrack(num, target, i + 1, currentVal + currentNum, currentNum, expr, len, result);
+
+                expr[opIndex] = '-';
+                backtrack(num, target, i + 1, currentVal - currentNum, -currentNum, expr, len, result);
+
+                expr[opIndex] = '*';
+                long updatedVal = currentVal - prevOperand + prevOperand * currentNum;
+                backtrack(num, target, i + 1, updatedVal, prevOperand * currentNum, expr, len, result);
+            }
+        }
+    }
+}
