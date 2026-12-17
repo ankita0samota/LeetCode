@@ -1,1 +1,45 @@
+public class Solution {
+    public String minimumString(String a, String b, String c) {
+        String[] arr = {a, b, c};
+        String best = null;
 
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (j == i) continue;
+                for (int k = 0; k < 3; k++) {
+                    if (k == i || k == j) continue;
+
+                    String merged = mergeTwo(mergeTwo(arr[i], arr[j]), arr[k]);
+                    best = chooseBetter(best, merged);
+                }
+            }
+        }
+
+        return best;
+    }
+
+    private String mergeTwo(String base, String next) {
+        if (base.contains(next)) {
+            return base;
+        }
+
+        int maxOverlap = Math.min(base.length(), next.length());
+        for (int len = maxOverlap; len > 0; len--) {
+            if (base.regionMatches(base.length() - len, next, 0, len)) {
+                return base + next.substring(len);
+            }
+        }
+
+        return base + next;
+    }
+
+    private String chooseBetter(String currentBest, String candidate) {
+        if (currentBest == null) {
+            return candidate;
+        }
+        if (candidate.length() != currentBest.length()) {
+            return candidate.length() < currentBest.length() ? candidate : currentBest;
+        }
+        return candidate.compareTo(currentBest) < 0 ? candidate : currentBest;
+    }
+}
