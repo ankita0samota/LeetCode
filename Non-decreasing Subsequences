@@ -1,1 +1,32 @@
+import java.util.ArrayList;
+import java.util.List;
 
+public class Solution {
+    public List<List<Integer>> findSubsequences(int[] nums) {
+        List<List<Integer>> result = new ArrayList<>();
+        backtrack(nums, 0, new ArrayList<>(), result);
+        return result;
+    }
+
+    private void backtrack(int[] nums, int start, List<Integer> current, List<List<Integer>> result) {
+        if (current.size() >= 2) {
+            result.add(new ArrayList<>(current));
+        }
+
+        boolean[] used = new boolean[201];
+        for (int i = start; i < nums.length; i++) {
+            int val = nums[i];
+            if (used[val + 100]) {
+                continue;
+            }
+            if (!current.isEmpty() && val < current.get(current.size() - 1)) {
+                continue;
+            }
+
+            used[val + 100] = true;
+            current.add(val);
+            backtrack(nums, i + 1, current, result);
+            current.remove(current.size() - 1);
+        }
+    }
+}
