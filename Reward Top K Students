@@ -1,1 +1,83 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.Set;
 
+public class Solution {
+    private static final class StudentScore {
+        final int id;
+        final int score;
+
+        StudentScore(int id, int score) {
+            this.id = id;
+            this.score = score;
+        }
+    }
+
+    public List<Integer> topStudents(
+            String[] positive_feedback,
+            String[] negative_feedback,
+            String[] report,
+            int[] student_id,
+            int k) {
+        Set<String> positive = new HashSet<>(positive_feedback.length * 2);
+        for (String word : positive_feedback) {
+            positive.add(word);
+        }
+
+        Set<String> negative = new HashSet<>(negative_feedback.length * 2);
+        for (String word : negative_feedback) {
+            negative.add(word);
+        }
+
+        Map<Integer, Integer> scores = new HashMap<>(student_id.length * 2);
+        for (int i = 0; i < report.length; i++) {
+            int delta = 0;
+            String text = report[i];
+            int len = text.length();
+            int start = 0;
+
+            for (int j = 0; j <= len; j++) {
+                if (j == len || text.charAt(j) == ' ') {
+                    if (j > start) {
+                        String word = text.substring(start, j);
+                        if (positive.contains(word)) {
+                            delta += 3;
+                        } else if (negative.contains(word)) {
+                            delta -= 1;
+                        }
+                    }
+                    start = j + 1;
+                }
+            }
+
+            scores.merge(student_id[i], delta, Integer::sum);
+        }
+
+        PriorityQueue<StudentScore> minHeap = new PriorityQueue<>((a, b) -> {
+            int cmp = Integer.compare(a.score, b.score);
+            if (cmp != 0) {
+                return cmp;
+            }
+            return Integer.compare(b.id, a.id);
+        });
+
+        for (Map.Entry<Integer, Integer> entry : scores.entrySet()) {
+            minHeap.offer(new StudentScore(entry.getKey(), entry.getValue()));
+            if (minHeap.size() > k) {
+                minHeap.poll();
+            }
+        }
+
+        List<Integer> result = new ArrayList<>(k);
+        while (!minHeap.isEmpty()) {
+            result.add(minHeap.poll().id);
+        }
+        Collections.reverse(result);
+        return result;
+    }
+}
