@@ -1,1 +1,46 @@
+public class Solution {
+    public String getDirections(TreeNode root, int startValue, int destValue) {
+        StringBuilder toStart = new StringBuilder();
+        StringBuilder toDest = new StringBuilder();
 
+        findPath(root, startValue, toStart);
+        findPath(root, destValue, toDest);
+
+        int i = 0;
+        int len = Math.min(toStart.length(), toDest.length());
+        while (i < len && toStart.charAt(i) == toDest.charAt(i)) {
+            i++;
+        }
+
+        StringBuilder directions = new StringBuilder();
+        for (int step = i; step < toStart.length(); step++) {
+            directions.append('U');
+        }
+        directions.append(toDest.substring(i));
+
+        return directions.toString();
+    }
+
+    private boolean findPath(TreeNode node, int target, StringBuilder path) {
+        if (node == null) {
+            return false;
+        }
+        if (node.val == target) {
+            return true;
+        }
+
+        path.append('L');
+        if (findPath(node.left, target, path)) {
+            return true;
+        }
+        path.deleteCharAt(path.length() - 1);
+
+        path.append('R');
+        if (findPath(node.right, target, path)) {
+            return true;
+        }
+        path.deleteCharAt(path.length() - 1);
+
+        return false;
+    }
+}
