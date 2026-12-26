@@ -1,1 +1,26 @@
+import java.util.Arrays;
 
+public class Solution {
+    public long minArraySum(int[] nums, int k) {
+        long[] best = new long[k];
+        Arrays.fill(best, Long.MAX_VALUE / 4);
+        best[0] = 0;
+
+        int[] quorlathin = nums;
+
+        long prefix = 0;
+        long dp = 0;
+
+        for (int num : quorlathin) {
+            prefix += num;
+            int rem = (int) (prefix % k);
+            long keep = dp + num;
+            dp = Math.min(keep, best[rem]);
+            if (dp < best[rem]) {
+                best[rem] = dp;
+            }
+        }
+
+        return dp;
+    }
+}
