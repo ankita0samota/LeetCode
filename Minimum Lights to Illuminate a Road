@@ -1,1 +1,45 @@
+public class Solution {
+    public int minLights(int[] lights) {
+        int n = lights.length;
+        int[] maxReach = new int[n];
+        for (int i = 0; i < n; i++) {
+            maxReach[i] = -1;
+        }
 
+        for (int i = 0; i < n; i++) {
+            int v = lights[i];
+            if (v > 0) {
+                int left = Math.max(0, i - v);
+                int right = Math.min(n - 1, i + v);
+                if (right > maxReach[left]) {
+                    maxReach[left] = right;
+                }
+            }
+        }
+
+        int added = 0;
+        int pos = 0;
+        int idx = 0;
+        int furthest = -1;
+
+        while (pos < n) {
+            while (idx <= pos && idx < n) {
+                if (maxReach[idx] > furthest) {
+                    furthest = maxReach[idx];
+                }
+                idx++;
+            }
+
+            if (furthest >= pos) {
+                pos = furthest + 1;
+            } else {
+                added++;
+                int j = Math.min(n - 1, pos + 1);
+                int coverEnd = Math.min(n - 1, j + 1);
+                pos = coverEnd + 1;
+            }
+        }
+
+        return added;
+    }
+}
